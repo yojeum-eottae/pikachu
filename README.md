@@ -2,12 +2,11 @@
 
 - 배포 주소: https://yojeum-eottae.github.io/pikachu/
 - 저장소: https://github.com/yojeum-eottae/pikachu (공개, GitHub Pages: main 브랜치 / 루트)
-- 2026-12-05 생성. 계정 아이디(a01093331484-sudo)와 전화번호가 주소에 드러나지 않도록 새 무료 조직 `yojeum-eottae`로 옮긴 배포본.
+- 2026-12-05 생성. 개인 계정 아이디·전화번호가 주소에 드러나지 않도록 별도 조직 `yojeum-eottae` 주소로 옮긴 배포본입니다.
 - 2026-12-07 최신화: 우리 집 보드의 기능을 공용판에 맞춰 넣었습니다.
 
 ## 원본과의 관계
-- 원본: `work/heeseon-office-repo/pikachu/share/index.html` (`<base href="../">`, 에셋은 `img/`, `share/img/` 상위 참조)
-- 이 폴더는 그 파일을 루트 배포용으로 바꾼 사본: `<base href="./">`, OG/twitter URL을 새 주소로 교체.
+- 이 폴더는 우리 집 보드에서 파생한 공용판 사본입니다(에셋은 `img/`, `share/img/`).
 - 미래에 보드를 고칠 때는 이 폴더에서 고치고 푸시한다(원본만 고치면 이 주소에는 반영되지 않음).
 
 ## 구성
