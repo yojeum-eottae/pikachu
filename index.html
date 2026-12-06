@@ -611,6 +611,75 @@
   .m-listen-btn:active { transform: scale(0.95); }
   .m-listen-btn.playing { background: var(--pika-cheek); color: #FFFFFF; box-shadow: 0 2px 10px rgba(255, 107, 91, 0.45); }
   .m-card.done .m-listen-btn { background: var(--pika-yellow); color: #6B4B00; }
+  .m-card.news-locked .m-btn { background: #F1EAE0; color: #8A7968; box-shadow: none; }
+  .m-card.quiz-locked .m-btn { background: #EFE9FB; color: #6D4ABB; box-shadow: none; }
+  .m-card.shake { animation: cardShake 0.36s ease; }
+  @keyframes cardShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
+  .news-progress-bar {
+    width: 100%; height: 5px; border-radius: 999px;
+    background: rgba(11, 92, 134, 0.14); overflow: hidden; margin-top: 7px;
+  }
+  .news-progress-fill {
+    height: 100%; width: 0%; background: #0B5C86; border-radius: 999px;
+    transition: width 0.25s linear;
+  }
+  .m-quiz-btn {
+    margin-top: 9px; border: none; border-radius: 999px;
+    padding: 7px 15px; font-size: 13px; font-weight: 900;
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: #EDE9FE; color: #5B21B6;
+    box-shadow: 0 2px 8px rgba(91, 33, 182, 0.18);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .m-quiz-btn:active { transform: scale(0.95); }
+  .quiz-q { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 17px; line-height: 1.45; margin: 6px 0 12px; color: var(--ink); }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    border: 2px solid var(--border); background: #FFFDF8; color: var(--ink);
+    border-radius: 14px; padding: 11px 13px; font-size: 14px; font-weight: 800;
+    text-align: left; cursor: pointer; transition: all 0.14s ease;
+  }
+  .quiz-opt:active { transform: scale(0.98); }
+  .quiz-opt.correct { background: #E9FAEE; border-color: #3BB55D; color: #166534; }
+  .quiz-opt.wrong { background: #FFF0EE; border-color: #FF6B5B; color: #B91C1C; }
+  .quiz-feedback {
+    margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+    font-size: 13px; font-weight: 700; line-height: 1.45; display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: #E9FAEE; color: #166534; border: 1.5px solid #A9E4B9; }
+  .quiz-feedback.no { background: #FFF0EE; color: #B91C1C; border: 1.5px solid #FDB4AB; }
+  .pika-toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(59, 46, 34, 0.94); color: #FFF;
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22); z-index: 90;
+    opacity: 0; pointer-events: none; transition: all 0.22s ease; white-space: nowrap;
+  }
+  .pika-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .kid-tab.locked { opacity: 0.55; }
+  .kid-tab.locked:active { transform: scale(0.96); }
+  .dex-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .dex-fbtn {
+    border: 1.5px solid var(--border); background: #FFFFFF; color: var(--muted);
+    border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800;
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .dex-fbtn.active { background: #FFF6CC; border-color: #F2D04E; color: #8A5B00; }
+  .dex-fbtn:active { transform: scale(0.96); }
+  .dex-empty {
+    grid-column: 1 / -1;
+    text-align: center; padding: 22px 12px; font-size: 12.5px; font-weight: 700;
+    color: var(--muted); background: #FFFDF3; border: 1.5px dashed #E5DCC8; border-radius: 16px;
+  }
+  .evo-pool { display: block; font-size: 10.5px; color: #7A5A2E; margin-top: 4px; font-weight: 700; }
+  .evo-dice { margin-top: 6px; font-size: 12px; font-weight: 900; color: #B45309; }
 
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 
@@ -646,6 +715,7 @@
 <body>
 <canvas id="confetti"></canvas>
 <audio id="bgmAudio" loop preload="auto" src="bgm.mp3"></audio>
+<audio id="newsAudio" preload="none" src="news.mp3"></audio>
 
 <div class="evo-overlay" id="evoOverlay" aria-live="polite">
   <div class="evo-card" id="evoCard"></div>
@@ -659,7 +729,7 @@
       </div>
       <div>
         <h1 class="brand-title">피카츄 아침 모험</h1>
-        <div class="brand-sub">미션 완료하고 ⭐ 모아 카드 뽑기 &amp; 배틀!</div>
+        <div class="brand-sub">미션 완료하고 ⭐ 모아 카드 뽑기 &amp; 배틀! · <span class="news-date-inline" id="newsDatePill">🎧 오늘 뉴스</span></div>
       </div>
     </div>
 
@@ -776,9 +846,10 @@
 
     <section class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-family:'Jua',sans-serif;font-size:18px" id="dexTitle">📖 내 카드 도감</div>
-        <div style="font-size:12px;font-weight:700;color:var(--muted)" id="dexCount">0 / 12종</div>
+        <div id="dexTitle" style="font-family:'Jua',sans-serif;font-size:18px">📖 내 카드 도감</div>
+        <div style="font-size:12px;font-weight:700;color:var(--muted)" id="dexCount">0 / 54종</div>
       </div>
+      <div class="dex-filter" id="dexFilter"></div>
       <div class="poke-grid" id="dexGrid"></div>
     </section>
   </div>
@@ -860,7 +931,7 @@
       <label>설정할 아이 고르기</label>
       <div class="kid-count-row" id="whichKidRow"></div>
     </div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px" id="settingsHint">선택한 아이의 이름·목적지·출발 시간과 미션 7가지를 바꿀 수 있어요.</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px" id="settingsHint">선택한 아이의 이름·목적지·출발 시간과 미션을 바꿀 수 있어요. (기본 7개 · 한국사 퀴즈를 켜면 8개)</div>
     <div class="field"><label>아이 이름/호칭</label><input type="text" id="setChildName"></div>
     <div class="field"><label>목적지 (어린이집 / 유치원 / 초등학교 등)</label><input type="text" id="setDest" placeholder="예: 유치원"></div>
     <div class="field"><label>출발 시간</label><input type="time" id="setDepart"></div>
@@ -872,7 +943,14 @@
       </div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:6px" id="regionHint">지역을 고르면 그 동네 날씨로 바뀝니다.</div>
     </div>
-    <div class="field"><label>준비 미션 7가지 (1~4 기본 · 5~7 보너스)</label><div id="missionInputs"></div></div>
+    <div class="field"><label>준비 미션 (1~4 기본 · 5번부터 보너스)</label><div id="missionInputs"></div></div>
+    <div class="field" style="display:flex;align-items:center;gap:10px;background:#F7F3FF;border:1.5px solid #E4DBFB;border-radius:12px;padding:10px 12px">
+      <input type="checkbox" id="setQuizOn" style="width:20px;height:20px;flex:0 0 auto">
+      <label for="setQuizOn" style="margin:0;font-size:13px;font-weight:800;color:#5B21B6">🏛️ 한국사 퀴즈 미션 넣기 (초5 이상 추천)</label>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);margin:-4px 0 10px">켜면 이 아이 보너스 미션에 ‘🏛️ 한국사 퀴즈’가 하나 더 생깁니다. 끄면 다시 사라집니다.</div>
+    <div class="field"><label>부모 비밀번호 (4자리 숫자)</label><input type="text" id="setPin" inputmode="numeric" maxlength="4" placeholder="기본 9999" style="text-align:center;letter-spacing:6px;font-weight:800"></div>
+    <div style="font-size:11.5px;color:var(--muted);margin:-4px 0 10px">아이별 페드 잠금·다른 아이 화면 전환·형제 대결에 쓰입니다.</div>
     <div class="modal-actions">
       <button class="btn-danger" id="resetTodayBtn" type="button">오늘 미션 초기화</button>
       <button class="btn-secondary" id="resetKidBtn" type="button">기본값으로</button>
@@ -882,37 +960,127 @@
   </div>
 </div>
 
+<!-- Parent PIN Modal -->
+<div class="modal-backdrop" id="pinModal" role="dialog" aria-modal="true">
+  <div class="modal" style="max-width:340px">
+    <h2>
+      <span id="pinTitle">🔒 부모님 확인</span>
+      <button class="refresh-mini" id="closePin" type="button">닫기 ✕</button>
+    </h2>
+    <div id="pinHint" style="font-size:13px;color:var(--muted);margin-bottom:10px">부모님 비밀번호 4자리를 입력해 주세요.</div>
+    <div class="field">
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리" autocomplete="off" style="text-align:center;font-size:20px;letter-spacing:8px">
+    </div>
+    <div id="pinError" style="font-size:12px;color:#d63031;min-height:18px;margin-bottom:6px;text-align:center;font-weight:700"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="pinConfirmBtn" type="button" style="width:100%">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Quiz Modal -->
+<div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>
+      <span>🏛️ 오늘의 한국사 퀴즈</span>
+      <button class="refresh-mini" id="closeQuiz" type="button">닫기 ✕</button>
+    </h2>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px" id="quizMeta">조선 건국~병자호란 · 3문제 모두 맞히면 완료 ⭐</div>
+    <div class="quiz-q" id="quizQuestion"></div>
+    <div class="quiz-opts" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div class="modal-actions" id="quizActions" style="display:none;margin-top:12px">
+      <button class="btn-primary" id="quizNextBtn" type="button">다음 문제 →</button>
+    </div>
+  </div>
+</div>
+
+<div class="pika-toast" id="pikaToast"></div>
+
 <script>
 (function () {
   const CARDS = [
+    // ⚡ 피카츄 패밀리
     { id: "pika", name: "피카츄", img: "img/pika.png", type: "전기", rarity: "R", hp: 100, atk: 24, skill: "백만볼트" },
     { id: "raichu", name: "라이츄", img: "img/raichu.png", type: "전기", rarity: "SR", hp: 120, atk: 29, skill: "번개펀치" },
+    { id: "alolan_raichu", name: "알로라 라이츄", img: "img/alolan_raichu.png", type: "전기/에스퍼", rarity: "SR", hp: 125, atk: 31, skill: "사이코브레이크" },
     { id: "cap_pika", name: "샤이니 피카츄", img: "img/cap_pika.png", type: "전기", rarity: "SSR", hp: 140, atk: 35, skill: "울트라 볼트태클" },
+
+    // 🔥 파이리 패밀리
     { id: "charmander", name: "파이리", img: "img/charmander.png", type: "불꽃", rarity: "N", hp: 95, atk: 22, skill: "불꽃세례" },
     { id: "charmeleon", name: "리자드", img: "img/charmeleon.png", type: "불꽃", rarity: "R", hp: 118, atk: 27, skill: "화염방사" },
     { id: "charizard", name: "리자몽", img: "img/charizard.png", type: "불꽃", rarity: "SSR", hp: 145, atk: 36, skill: "블래스트번" },
     { id: "megacharizardx", name: "블랙 리자몽", img: "img/megacharizardx.png", type: "불꽃", rarity: "SSR", hp: 175, atk: 42, skill: "블랙플레어" },
+    { id: "megacharizardy", name: "메가리자몽Y", img: "img/megacharizardy.png", type: "불꽃/비행", rarity: "SSR", hp: 170, atk: 44, skill: "열풍" },
+
+    // 💧 꼬부기 패밀리
     { id: "squirtle", name: "꼬부기", img: "img/squirtle.png", type: "물", rarity: "N", hp: 105, atk: 20, skill: "물대포" },
+    { id: "wartortle", name: "어니부기", img: "img/wartortle.png", type: "물", rarity: "R", hp: 115, atk: 26, skill: "물대포" },
     { id: "blastoise", name: "거북왕", img: "img/blastoise.png", type: "물", rarity: "SR", hp: 140, atk: 32, skill: "하이드로캐논" },
-    { id: "gyarados", name: "갸라도스", img: "img/gyarados.png", type: "물", rarity: "SR", hp: 130, atk: 30, skill: "하이드로펌프" },
+    { id: "megablastoise", name: "메가거북왕", img: "img/megablastoise.png", type: "물", rarity: "SSR", hp: 185, atk: 43, skill: "메가하이드로캐논" },
+
+    // 🍃 이상해씨 패밀리
     { id: "bulbasaur", name: "이상해씨", img: "img/bulbasaur.png", type: "풀", rarity: "N", hp: 105, atk: 20, skill: "덩굴채찍" },
+    { id: "ivysaur", name: "이상해풀", img: "img/ivysaur.png", type: "풀", rarity: "R", hp: 118, atk: 26, skill: "잎날가르기" },
     { id: "venusaur", name: "이상해꽃", img: "img/venusaur.png", type: "풀", rarity: "SR", hp: 145, atk: 31, skill: "솔라빔" },
+    { id: "megavenusaur", name: "메가이상해꽃", img: "img/megavenusaur.png", type: "풀/독", rarity: "SSR", hp: 180, atk: 41, skill: "기가드레인" },
+
+    // 🐶 이브이 패밀리 (8종 랜덤 진화)
     { id: "eevee", name: "이브이", img: "img/eevee.png", type: "노말", rarity: "R", hp: 100, atk: 23, skill: "전광석화" },
+    { id: "vaporeon", name: "샤미드", img: "img/vaporeon.png", type: "물", rarity: "SR", hp: 140, atk: 30, skill: "물의파동" },
+    { id: "jolteon", name: "쥬피썬더", img: "img/jolteon.png", type: "전기", rarity: "SR", hp: 120, atk: 32, skill: "10만볼트" },
+    { id: "flareon", name: "부스터", img: "img/flareon.png", type: "불꽃", rarity: "SR", hp: 130, atk: 33, skill: "플레어드라이브" },
+    { id: "espeon", name: "에브이", img: "img/espeon.png", type: "에스퍼", rarity: "SR", hp: 122, atk: 31, skill: "사이코빔" },
+    { id: "umbreon", name: "블래키", img: "img/umbreon.png", type: "악", rarity: "SR", hp: 138, atk: 28, skill: "검은눈빛" },
+    { id: "leafeon", name: "리피아", img: "img/leafeon.png", type: "풀", rarity: "SR", hp: 132, atk: 31, skill: "리프블레이드" },
+    { id: "glaceon", name: "글레이시아", img: "img/glaceon.png", type: "얼음", rarity: "SR", hp: 128, atk: 32, skill: "눈보라" },
     { id: "sylveon", name: "님피아", img: "img/sylveon.png", type: "페어리", rarity: "SR", hp: 128, atk: 30, skill: "문블래스트" },
+
+    // 💮 랄토스 패밀리 (가디안 / 엘레이드 랜덤 진화)
+    { id: "ralts", name: "랄토스", img: "img/ralts.png", type: "에스퍼/페어리", rarity: "N", hp: 90, atk: 18, skill: "염동력" },
+    { id: "kirlia", name: "킬리아", img: "img/kirlia.png", type: "에스퍼/페어리", rarity: "R", hp: 108, atk: 25, skill: "매지컬샤인" },
+    { id: "gardevoir", name: "가디안", img: "img/gardevoir.png", type: "에스퍼/페어리", rarity: "SR", hp: 135, atk: 34, skill: "러스터퍼지" },
+    { id: "gallade", name: "엘레이드", img: "img/gallade.png", type: "에스퍼/격투", rarity: "SR", hp: 140, atk: 35, skill: "사이코커터" },
+
+    // 👻 고오스 패밀리
+    { id: "gastly", name: "고오스", img: "img/gastly.png", type: "고스트/독", rarity: "N", hp: 88, atk: 20, skill: "핥기" },
+    { id: "haunter", name: "고우스트", img: "img/haunter.png", type: "고스트/독", rarity: "R", hp: 105, atk: 27, skill: "나이트헤드" },
+    { id: "gengar", name: "팬텀", img: "img/gengar.png", type: "고스트/독", rarity: "SR", hp: 128, atk: 34, skill: "섀도볼" },
+
+    // 🐉 미뇽 패밀리
+    { id: "dratini", name: "미뇽", img: "img/dratini.png", type: "드래곤", rarity: "N", hp: 92, atk: 19, skill: "용의분노" },
+    { id: "dragonair", name: "신뇽", img: "img/dragonair.png", type: "드래곤", rarity: "R", hp: 112, atk: 26, skill: "용의춤" },
+    { id: "dragonite", name: "망나뇽", img: "img/dragonite.png", type: "드래곤/비행", rarity: "SR", hp: 150, atk: 36, skill: "역린" },
+
+    // 🐸 개구마르 패밀리
+    { id: "froakie", name: "개구마르", img: "img/froakie.png", type: "물", rarity: "N", hp: 95, atk: 21, skill: "거품" },
+    { id: "frogadier", name: "개굴반장", img: "img/frogadier.png", type: "물", rarity: "R", hp: 108, atk: 27, skill: "물수리검" },
+    { id: "greninja", name: "개굴닌자", img: "img/greninja.png", type: "물/악", rarity: "SSR", hp: 145, atk: 42, skill: "야습" },
+
+    // 🥊 그 외 인기 포켓몬
     { id: "snorlax", name: "잠만보", img: "img/snorlax.png", type: "노말", rarity: "SR", hp: 155, atk: 26, skill: "누르기" },
     { id: "lucario", name: "루카리오", img: "img/lucario.png", type: "격투", rarity: "SR", hp: 125, atk: 31, skill: "파동탄" },
+    { id: "megalucario", name: "메가루카리오", img: "img/megalucario.png", type: "격투/강철", rarity: "SSR", hp: 160, atk: 45, skill: "인파이트" },
+    { id: "gyarados", name: "갸라도스", img: "img/gyarados.png", type: "물", rarity: "SR", hp: 130, atk: 30, skill: "하이드로펌프" },
+
+    // 🌌 전설·환상 포켓몬
+    { id: "mewtwo", name: "뮤츠", img: "img/mewtwo.png", type: "에스퍼", rarity: "SSR", hp: 165, atk: 42, skill: "사이코브레이크" },
+    { id: "megamewtwox", name: "메가뮤츠X", img: "img/megamewtwox.png", type: "에스퍼/격투", rarity: "SSR", hp: 190, atk: 48, skill: "폭렬권" },
+    { id: "megamewtwoy", name: "메가뮤츠Y", img: "img/megamewtwoy.png", type: "에스퍼", rarity: "SSR", hp: 185, atk: 50, skill: "사이코블래스트" },
     { id: "mew", name: "뮤", img: "img/mew.png", type: "에스퍼", rarity: "SSR", hp: 135, atk: 34, skill: "사이코키네시스" },
+    { id: "rayquaza", name: "레쿠쟈", img: "img/rayquaza.png", type: "드래곤/비행", rarity: "SSR", hp: 175, atk: 43, skill: "폭풍" },
+    { id: "lugia", name: "루기아", img: "img/lugia.png", type: "에스퍼/비행", rarity: "SSR", hp: 180, atk: 40, skill: "에어로블라스트" },
+    { id: "giratina", name: "기라티나", img: "img/giratina.png", type: "고스트/드래곤", rarity: "SSR", hp: 190, atk: 42, skill: "섀도다이브" },
+    { id: "dialga", name: "디아루가", img: "img/dialga.png", type: "강철/드래곤", rarity: "SSR", hp: 185, atk: 43, skill: "시간의포효" },
+    { id: "palkia", name: "펄기아", img: "img/palkia.png", type: "물/드래곤", rarity: "SSR", hp: 180, atk: 44, skill: "공간절단" },
+    { id: "zeraora", name: "제라오라", img: "img/zeraora.png", type: "전기", rarity: "SSR", hp: 150, atk: 44, skill: "플라스마피스트" },
     { id: "arceus", name: "아르세우스", img: "img/arceus.png", type: "신성", rarity: "SSR", hp: 170, atk: 40, skill: "심판의뭉치" },
+
+    // 🧩 기존 공용판에만 있던 포켓몬 (이미 모은 카드가 사라지지 않게 유지)
     { id: "magikarp", name: "잉어킹", img: "share/img/129.png", type: "물", rarity: "N", hp: 85, atk: 15, skill: "튀어오르기" },
     { id: "ditto", name: "메타몽", img: "share/img/132.png", type: "노말", rarity: "R", hp: 110, atk: 24, skill: "변신" },
-    { id: "mewtwo", name: "뮤츠", img: "share/img/150.png", type: "에스퍼", rarity: "SSR", hp: 165, atk: 40, skill: "사이코브레이크" },
-    { id: "gengar", name: "팬텀", img: "share/img/94.png", type: "고스트", rarity: "SR", hp: 130, atk: 33, skill: "섀도볼" },
-    { id: "dragonite", name: "망나뇽", img: "share/img/149.png", type: "드래곤", rarity: "SSR", hp: 160, atk: 38, skill: "역린" },
     { id: "garchomp", name: "한카리아스", img: "share/img/445.png", type: "땅", rarity: "SSR", hp: 165, atk: 38, skill: "지진" },
     { id: "riolu", name: "리오르", img: "share/img/447.png", type: "격투", rarity: "R", hp: 105, atk: 26, skill: "진공파" },
-    { id: "froakie", name: "개구마르", img: "share/img/656.png", type: "물", rarity: "N", hp: 95, atk: 21, skill: "거품" },
-    { id: "frogadier", name: "개굴반장", img: "share/img/657.png", type: "물", rarity: "R", hp: 115, atk: 28, skill: "물수리검" },
-    { id: "greninja", name: "개굴닌자", img: "share/img/658.png", type: "물", rarity: "SSR", hp: 150, atk: 37, skill: "야습" },
     { id: "rowlet", name: "나몰빼미", img: "share/img/722.png", type: "풀", rarity: "N", hp: 100, atk: 20, skill: "잎날가르기" },
     { id: "dartrix", name: "빼미스로우", img: "share/img/723.png", type: "풀", rarity: "R", hp: 118, atk: 27, skill: "깃털뱅뱅" },
     { id: "decidueye", name: "모크나이퍼", img: "share/img/724.png", type: "풀", rarity: "SSR", hp: 145, atk: 36, skill: "화살깃" },
@@ -925,23 +1093,34 @@
     { id: "torterra", name: "토대부기", img: "share/img/389.png", type: "풀", rarity: "SSR", hp: 160, atk: 36, skill: "리프스톰" },
     { id: "piplup", name: "팽도리", img: "share/img/393.png", type: "물", rarity: "N", hp: 100, atk: 20, skill: "거품" },
     { id: "prinplup", name: "팽태자", img: "share/img/394.png", type: "물", rarity: "R", hp: 118, atk: 27, skill: "물의파동" },
-    { id: "empoleon", name: "엠페르트", img: "share/img/395.png", type: "물", rarity: "SSR", hp: 150, atk: 36, skill: "하이드로캐논" },
-    { id: "gardevoir", name: "가디안", img: "share/img/282.png", type: "에스퍼", rarity: "SR", hp: 130, atk: 32, skill: "문블래스트" }
+    { id: "empoleon", name: "엠페르트", img: "share/img/395.png", type: "물", rarity: "SSR", hp: 150, atk: 36, skill: "하이드로캐논" }
   ];
 
-  // 같은 카드 3장 → 진화체 1장
+  // 같은 카드 3장 → 진화체 1장 (배열이면 그중 랜덤 1종!)
   const EVOLUTION = {
-    pika: "raichu",
+    pika: ["raichu", "alolan_raichu"],
     charmander: "charmeleon",
     charmeleon: "charizard",
-    charizard: "megacharizardx",
-    squirtle: "blastoise",
-    bulbasaur: "venusaur",
-    eevee: "sylveon",
-    magikarp: "gyarados",
-    riolu: "lucario",
+    charizard: ["megacharizardx", "megacharizardy"],
+    squirtle: "wartortle",
+    wartortle: "blastoise",
+    blastoise: "megablastoise",
+    bulbasaur: "ivysaur",
+    ivysaur: "venusaur",
+    venusaur: "megavenusaur",
+    eevee: ["vaporeon", "jolteon", "flareon", "espeon", "umbreon", "leafeon", "glaceon", "sylveon"],
+    ralts: "kirlia",
+    kirlia: ["gardevoir", "gallade"],
+    gastly: "haunter",
+    haunter: "gengar",
+    dratini: "dragonair",
+    dragonair: "dragonite",
     froakie: "frogadier",
     frogadier: "greninja",
+    lucario: "megalucario",
+    mewtwo: ["megamewtwox", "megamewtwoy"],
+    magikarp: "gyarados",
+    riolu: "lucario",
     rowlet: "dartrix",
     dartrix: "decidueye",
     tepig: "pignite",
@@ -953,16 +1132,38 @@
   };
   const EVOLVE_COST = 3;
 
+  // 랜덤 진화 후보 목록 (문자열/배열 모두 지원)
+  function evoOptions(id) {
+    const v = EVOLUTION[id];
+    if (!v) return [];
+    return Array.isArray(v) ? v.slice() : [v];
+  }
+  function evoBranchLabel(ids) {
+    if (!ids.length) return "";
+    if (ids.length >= 4) return `${ids.length}종 랜덤 진화`;
+    return ids.map((id) => cardById(id).name).join(" / ");
+  }
+
+  const RARITY_RANK = { SSR: 4, SR: 3, R: 2, N: 1 };
+  // 가챠에서 극희귀(진화 전용에 가까운) 카드들
+  const MEGA_IDS = ["megacharizardx", "megacharizardy", "megablastoise", "megavenusaur", "megalucario", "megamewtwox", "megamewtwoy"];
+  const LEGEND_IDS = ["arceus", "mewtwo", "mew", "rayquaza", "lugia", "giratina", "dialga", "palkia", "zeraora", "garchomp"];
+
   const KID_EMOJI = "🧒";
-  const DEFAULT_MISSION_ICONS = ["🍚", "🪥", "👕", "🎒", "🧴", "🧺", "✏️"];
-  const DEFAULT_MISSION_NAMES = ["아침 먹기", "세수·양치", "옷 입기", "책가방 챙기기", "로션·선크림", "정리정돈", "아침 공부"];
+  // 기본값은 7세 기준: 보너스에 ‘🎧 오늘 뉴스 듣기’가 들어 있습니다.
+  // ‘🏛️ 한국사 퀴즈’는 기본 OFF — 부모 설정에서 켜면 보너스 미션으로 하나 더 생깁니다.
+  const DEFAULT_MISSION_ICONS = ["🍚", "🪥", "👕", "🎒", "🧴", "🎧", "🧺"];
+  const DEFAULT_MISSION_NAMES = ["아침 먹기", "세수·양치", "옷 입기", "책가방 챙기기", "로션·선크림", "오늘 뉴스 듣기", "정리정돈"];
+  const QUIZ_MISSION = { icon: "🏛️", name: "한국사 퀴즈" };
   function defaultMissions() {
     return DEFAULT_MISSION_NAMES.map((name, i) => ({ icon: DEFAULT_MISSION_ICONS[i], name }));
   }
+  function isQuizMissionName(name) { return String(name || "").indexOf("한국사") !== -1; }
+  function isNewsMissionName(name) { return String(name || "").indexOf("뉴스") !== -1; }
 
   const DEFAULT_KIDS = [
-    { name: "첫째", destName: "초등학교", departTime: "08:30", missions: defaultMissions() },
-    { name: "둘째", destName: "유치원", departTime: "08:50", missions: defaultMissions() },
+    { name: "첫째", destName: "유치원", departTime: "08:30", missions: defaultMissions() },
+    { name: "둘째", destName: "어린이집", departTime: "08:50", missions: defaultMissions() },
     { name: "셋째", destName: "어린이집", departTime: "09:00", missions: defaultMissions() }
   ];
 
@@ -978,6 +1179,19 @@
   let activeKid = parseInt(lsGet("share_pika_active_kid") || "0", 10) || 0;
   if (activeKid < 0 || activeKid >= kidCount) activeKid = 0;
   let activeMode = "mission";
+
+  // 패드 전용 잠금: ?kid=0 / ?kid=1 / ?kid=2 로 열면 그 아이 화면에 잠깁니다.
+  const PAD_KID = (function () {
+    try {
+      const q = new URLSearchParams(location.search).get("kid");
+      if (q === null || q === "") return null;
+      const n = parseInt(q, 10);
+      return Number.isNaN(n) ? null : n;
+    } catch (e) { return null; }
+  })();
+  const PAD_LOCKED = PAD_KID !== null && PAD_KID >= 0 && PAD_KID < kidCount;
+  if (PAD_LOCKED) activeKid = PAD_KID;
+  let pvpUnlocked = false;
 
   function setKidCount(n) {
     kidCount = clampKidCount(n);
@@ -1008,17 +1222,23 @@
   }
   initStarterIfNew();
 
+  // 미션 개수는 7개(기본) 또는 8개(한국사 퀴즈 포함)입니다.
+  function missionListFor(k, raw) {
+    let missions = Array.isArray(raw) ? raw.filter((m) => m && m.name) : [];
+    if (missions.length === 4) {
+      missions = missions.concat(DEFAULT_KIDS[k].missions.slice(4));
+    } else if (missions.length < 7) {
+      missions = DEFAULT_KIDS[k].missions.slice();
+    }
+    return missions.slice(0, 8);
+  }
+
   function loadKidSettings(k) {
     try {
       const raw = localStorage.getItem(`share_pika_k${k}_settings`);
       if (raw) {
         const p = JSON.parse(raw);
-        let missions = Array.isArray(p.missions) ? p.missions : [];
-        if (missions.length === 4) {
-          missions = missions.concat(DEFAULT_KIDS[k].missions.slice(4));
-        } else if (missions.length !== 7) {
-          missions = DEFAULT_KIDS[k].missions;
-        }
+        let missions = missionListFor(k, p.missions);
         return { ...DEFAULT_KIDS[k], ...p, missions };
       }
     } catch (e) {}
@@ -1029,7 +1249,7 @@
     const today = getTodayKey();
     const saved = localStorage.getItem(`share_pika_k${k}_date`);
     if (saved && saved !== today) {
-      for (let i = 0; i < 7; i++) localStorage.removeItem(`share_pika_k${k}_m${i}`);
+      for (let i = 0; i < 8; i++) localStorage.removeItem(`share_pika_k${k}_m${i}`);
       localStorage.setItem(`share_pika_k${k}_date`, today);
     } else if (!saved) {
       localStorage.setItem(`share_pika_k${k}_date`, today);
@@ -1068,7 +1288,8 @@
       } else {
         let html = "";
         for (let k = 0; k < kidCount; k++) {
-          html += `<button class="kid-tab ${activeKid === k ? "active" : ""}" data-kid="${k}" type="button">${KID_EMOJI} ${escapeHtml(loadKidSettings(k).name)}</button>`;
+          const locked = PAD_LOCKED && k !== activeKid;
+          html += `<button class="kid-tab ${activeKid === k ? "active" : ""}${locked ? " locked" : ""}" data-kid="${k}" type="button">${KID_EMOJI} ${escapeHtml(loadKidSettings(k).name)}${locked ? " 🔒" : ""}</button>`;
         }
         wrap.innerHTML = html;
       }
@@ -1111,6 +1332,33 @@
     }
   }
 
+  function bonusTotalOf(s) { return Math.max(1, s.missions.length - 4); }
+
+  function toggleMissionDone(kid, idx, forceVal) {
+    const s = loadKidSettings(kid);
+    const next = typeof forceVal === "boolean" ? forceVal : !isDone(kid, idx);
+    setDone(kid, idx, next);
+    const curBase = [0, 1, 2, 3].filter((i) => isDone(kid, i)).length;
+    let curBonus = 0;
+    for (let i = 4; i < s.missions.length; i++) if (isDone(kid, i)) curBonus++;
+    const awardedBase = localStorage.getItem(`share_pika_k${kid}_awarded`) === getTodayKey();
+    const awardedBonus = localStorage.getItem(`share_pika_k${kid}_awarded_bonus`) === getTodayKey();
+
+    if (curBase === 4 && !awardedBase) {
+      setStars(kid, getStars(kid) + 1);
+      localStorage.setItem(`share_pika_k${kid}_awarded`, getTodayKey());
+      launchConfetti();
+    }
+    if (curBonus === bonusTotalOf(s) && !awardedBonus) {
+      setStars(kid, getStars(kid) + 1);
+      localStorage.setItem(`share_pika_k${kid}_awarded_bonus`, getTodayKey());
+      launchConfetti();
+    }
+    renderTopbarNames();
+    renderMissionsAndTrack();
+    renderClockAndHeader();
+  }
+
   function renderMissionsAndTrack() {
     ensureDailyReset(activeKid);
     const s = loadKidSettings(activeKid);
@@ -1121,6 +1369,7 @@
     let doneCount = 0;
     let baseDone = 0;
     let bonusDone = 0;
+    const bonusTotal = bonusTotalOf(s);
 
     s.missions.forEach((m, idx) => {
       const done = isDone(activeKid, idx);
@@ -1129,67 +1378,108 @@
         if (idx < 4) baseDone++;
         else bonusDone++;
       }
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = `m-card ${idx < 4 ? "c" + idx : "bonus"} ${done ? "done" : ""}`;
+      const isNews = isNewsMissionName(m.name);
+      const isQuiz = isQuizMissionName(m.name);
+      const newsUnlocked = !isNews || isNewsHeardToday() || done;
+      const quizUnlocked = !isQuiz || isQuizPassedToday(activeKid) || done;
+      const card = document.createElement(isNews || isQuiz ? "div" : "button");
+      if (!isNews && !isQuiz) card.type = "button";
+      card.className = `m-card ${idx < 4 ? "c" + idx : "bonus"} ${done ? "done" : ""}${isNews ? " is-news" : ""}${isNews && !newsUnlocked ? " news-locked" : ""}${isQuiz && !quizUnlocked ? " quiz-locked" : ""}`;
+      if (isNews || isQuiz) { card.setAttribute("role", "button"); card.tabIndex = 0; }
+      const btnText = done ? "✓ 다 했어요" : (isNews && !newsUnlocked ? "🔒 끝까지 듣기" : (isQuiz && !quizUnlocked ? "🔒 퀴즈 풀기" : "👆 다 하면 꾹!"));
       card.innerHTML = `
         <span class="m-check">${done ? "✓" : ""}</span>
         <div class="m-icon">${escapeHtml(m.icon)}</div>
         <div class="m-name">${escapeHtml(m.name)}</div>
-        <span class="m-btn">${done ? "✓ 다 했어요" : "👆 다 하면 꾹!"}</span>
+        <span class="m-btn">${btnText}</span>
+        ${isNews ? `<div class="news-progress-bar"><div class="news-progress-fill" data-news-progress></div></div><button class="m-listen-btn" type="button" data-news-toggle aria-pressed="false">▶ 듣기</button>` : ""}
+        ${isQuiz ? `<button class="m-quiz-btn" type="button" data-quiz-open>📝 오늘 퀴즈</button>` : ""}
       `;
+      if (isNews) {
+        card.querySelector("[data-news-toggle]").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleNews();
+        });
+      }
+      if (isQuiz) {
+        card.querySelector("[data-quiz-open]").addEventListener("click", (e) => {
+          e.stopPropagation();
+          openHistoryQuiz(idx, activeKid);
+        });
+      }
+      if (isNews || isQuiz) {
+        card.addEventListener("keydown", (e) => {
+          if (e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); card.click(); }
+        });
+      }
       card.addEventListener("click", () => {
-        const next = !isDone(activeKid, idx);
-        setDone(activeKid, idx, next);
-        const curBase = [0, 1, 2, 3].filter((i) => isDone(activeKid, i)).length;
-        const curBonus = [4, 5, 6].filter((i) => isDone(activeKid, i)).length;
-        const awardedBase = localStorage.getItem(`share_pika_k${activeKid}_awarded`) === getTodayKey();
-        const awardedBonus = localStorage.getItem(`share_pika_k${activeKid}_awarded_bonus`) === getTodayKey();
-
-        if (curBase === 4 && !awardedBase) {
-          setStars(activeKid, getStars(activeKid) + 1);
-          localStorage.setItem(`share_pika_k${activeKid}_awarded`, getTodayKey());
-          launchConfetti();
+        if (isNews && !isDone(activeKid, idx) && !isNewsHeardToday()) {
+          card.classList.remove("shake");
+          void card.offsetWidth;
+          card.classList.add("shake");
+          showToast("🎧 뉴스를 끝까지 다 들어야 체크할 수 있어요!");
+          return;
         }
-        if (curBonus === 3 && !awardedBonus) {
-          setStars(activeKid, getStars(activeKid) + 1);
-          localStorage.setItem(`share_pika_k${activeKid}_awarded_bonus`, getTodayKey());
-          launchConfetti();
+        if (isQuiz && !isDone(activeKid, idx) && !isQuizPassedToday(activeKid)) {
+          card.classList.remove("shake");
+          void card.offsetWidth;
+          card.classList.add("shake");
+          showToast("🔒 오늘 퀴즈 3문제를 다 맞혀야 체크할 수 있어요!");
+          setTimeout(() => openHistoryQuiz(idx, activeKid), 450);
+          return;
         }
-        renderTopbarNames();
-        renderMissionsAndTrack();
-        renderClockAndHeader();
+        toggleMissionDone(activeKid, idx);
       });
       if (idx < 4) grid.appendChild(card);
       else bonusGrid.appendChild(card);
     });
 
-    document.querySelectorAll("#progressDots .dot").forEach((d, i) => d.classList.toggle("on", i < doneCount));
-    const pct = Math.min(94, Math.max(6, Math.round(6 + (doneCount / 7) * 88)));
-    document.getElementById("trackFill").style.width = `${Math.round((doneCount / 7) * 100)}%`;
+    updateNewsButtons();
+
+    const dotsEl = document.getElementById("progressDots");
+    if (dotsEl) {
+      dotsEl.innerHTML = s.missions.map((_, i) => `<span class="dot${i < doneCount ? " on" : ""}"></span>`).join("");
+    }
+    const pct = Math.min(94, Math.max(6, Math.round(6 + (doneCount / s.missions.length) * 88)));
+    document.getElementById("trackFill").style.width = `${Math.round((doneCount / s.missions.length) * 100)}%`;
     const runner = document.getElementById("pikaRunner");
     runner.style.left = `${pct}%`;
-    runner.classList.toggle("cheer", doneCount === 7 || baseDone === 4);
+    runner.classList.toggle("cheer", doneCount === s.missions.length || baseDone === 4);
 
     const banner = document.getElementById("celebrateBanner");
-    if (bonusDone === 3 && baseDone === 4) {
+    if (bonusDone === bonusTotal && baseDone === 4) {
       banner.classList.add("show");
-      document.getElementById("celebrateTitle").textContent = "👑 오늘 미션 7개 올클리어! ⭐ 총 2개 획득!";
+      document.getElementById("celebrateTitle").textContent = "👑 오늘 미션 올클리어! ⭐ 총 2개 획득!";
       document.getElementById("celebrateSub").textContent = "몬스터볼 2번 열어서 포켓몬 친구를 만나 보세요!";
-    } else if (bonusDone === 3) {
+    } else if (bonusDone === bonusTotal) {
       banner.classList.add("show");
-      document.getElementById("celebrateTitle").textContent = "🌟 보너스 미션 3개 완료! 카드 ⭐ +1개 더!";
+      document.getElementById("celebrateTitle").textContent = `🌟 보너스 미션 ${bonusTotal}개 완료! 카드 ⭐ +1개 더!`;
       document.getElementById("celebrateSub").textContent = "몬스터볼을 열어서 새 포켓몬을 만나 보세요!";
     } else if (baseDone === 4) {
       banner.classList.add("show");
       document.getElementById("celebrateTitle").textContent = "🎉 기본 준비 끝! 몬스터볼 ⭐ +1개!";
-      document.getElementById("celebrateSub").textContent = "보너스 미션 3개까지 다 하면 카드 1장 더 뽑아요 ⚡";
+      document.getElementById("celebrateSub").textContent = `보너스 미션 ${bonusTotal}개까지 다 하면 카드 1장 더 뽑아요 ⚡`;
     } else {
       banner.classList.remove("show");
     }
   }
 
   // Gacha
+  let dexFilter = "all"; // all | owned | evolvable
+
+  function renderDexFilter(ownedSpecies, evolvableCount) {
+    const box = document.getElementById("dexFilter");
+    if (!box) return;
+    const items = [
+      { key: "all", label: `전체 ${CARDS.length}` },
+      { key: "owned", label: `보유 ${ownedSpecies}` },
+      { key: "evolvable", label: `진화가능 ${evolvableCount}` }
+    ];
+    box.innerHTML = items
+      .map((it) => `<button class="dex-fbtn ${dexFilter === it.key ? "active" : ""}" type="button" data-filter="${it.key}">${it.label}</button>`)
+      .join("");
+  }
+
   function renderGacha() {
     const s = loadKidSettings(activeKid);
     const stars = getStars(activeKid);
@@ -1199,21 +1489,52 @@
     btn.disabled = stars < 1 || gachaBusy;
     btn.textContent = stars >= 1 ? `🔴 몬스터볼 열기! (⭐ ${stars}개 보유)` : "⭐ 별을 모으면 몬스터볼이 열려요!";
 
-    const dex = document.getElementById("dexGrid");
-    dex.innerHTML = "";
     let ownedSpecies = 0;
+    let evolvableCount = 0;
     CARDS.forEach((c) => {
       const cnt = owned[c.id] || 0;
       if (cnt > 0) ownedSpecies++;
-      const evoCard = EVOLUTION[c.id] ? cardById(EVOLUTION[c.id]) : null;
+      if (cnt > 0 && evoOptions(c.id).length && cnt >= EVOLVE_COST) evolvableCount++;
+    });
+    renderDexFilter(ownedSpecies, evolvableCount);
+
+    const dex = document.getElementById("dexGrid");
+    dex.innerHTML = "";
+    let list = CARDS.map((c, idx) => ({ c, idx }));
+    if (dexFilter === "owned") list = list.filter(({ c }) => (owned[c.id] || 0) > 0);
+    if (dexFilter === "evolvable") list = list.filter(({ c }) => (owned[c.id] || 0) >= EVOLVE_COST && evoOptions(c.id).length > 0);
+    // 보유한 카드 먼저, 그 다음 등급 높은 순
+    list.sort((a, b) => {
+      const oa = (owned[a.c.id] || 0) > 0 ? 0 : 1;
+      const ob = (owned[b.c.id] || 0) > 0 ? 0 : 1;
+      if (oa !== ob) return oa - ob;
+      const ra = RARITY_RANK[a.c.rarity] || 0;
+      const rb = RARITY_RANK[b.c.rarity] || 0;
+      if (ra !== rb) return rb - ra;
+      return a.idx - b.idx;
+    });
+    if (!list.length) {
+      dex.innerHTML = `<div class="dex-empty">${dexFilter === "evolvable" ? "지금 바로 진화할 수 있는 카드가 없어요. 같은 카드 3장을 모아 보세요! 🎲" : "아직 모은 포켓몬이 없어요. 별을 모아 몬스터볼을 열어 보세요! 🔴"}</div>`;
+    }
+    list.forEach(({ c }) => {
+      const cnt = owned[c.id] || 0;
+      const evoIds = evoOptions(c.id);
+      const evoCard = evoIds.length ? cardById(evoIds[0]) : null;
+      const isBranch = evoIds.length > 1;
       const canEvolve = !!evoCard && cnt >= EVOLVE_COST;
+      const poolName = evoIds.map((id) => cardById(id).name).join(", ");
       const el = document.createElement("div");
       el.className = `poke-card r-${c.rarity} ${cnt === 0 ? "locked" : ""}`;
       let evoRow = "";
       if (cnt > 0 && evoCard) {
-        evoRow = canEvolve
-          ? `<button class="evolve-btn" type="button" data-evolve="${c.id}">✨ 진화하기! (3장 → 1장)</button>`
-          : `<div class="evo-hint">3장 모으면 ${evoCard.name} ✨ (${EVOLVE_COST - cnt}장 더)</div>`;
+        if (canEvolve) {
+          evoRow = `<button class="evolve-btn" type="button" data-evolve="${c.id}" title="${isBranch ? "후보: " + poolName : evoCard.name}">${isBranch ? "🎲 랜덤 진화!" : "✨ 진화하기!"} (3장 → 1장)</button>`
+            + (isBranch ? `<div class="evo-pool">🎲 ${evoBranchLabel(evoIds)}</div>` : "");
+        } else if (isBranch) {
+          evoRow = `<div class="evo-hint">🎲 3장 모으면 랜덤 진화 ✨ (${EVOLVE_COST - cnt}장 더)<span class="evo-pool">후보: ${evoBranchLabel(evoIds)}</span></div>`;
+        } else {
+          evoRow = `<div class="evo-hint">3장 모으면 ${evoCard.name} ✨ (${EVOLVE_COST - cnt}장 더)</div>`;
+        }
       }
       el.innerHTML = `
         <span class="rarity-tag">${c.rarity}</span>
@@ -1230,38 +1551,51 @@
     document.getElementById("dexCount").textContent = `${ownedSpecies} / ${CARDS.length}종`;
   }
 
+  document.getElementById("dexFilter") && document.getElementById("dexFilter").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-filter]");
+    if (!btn) return;
+    dexFilter = btn.dataset.filter;
+    renderGacha();
+  });
+
   let evoOverlayTimer = null;
-  function showEvoReveal(fromCard, toCard) {
+  function showEvoReveal(fromCard, toCard, opts) {
+    const isRandom = !!(opts && opts.random);
+    const poolSize = (opts && opts.poolSize) || 0;
     const ov = document.getElementById("evoOverlay");
     document.getElementById("evoCard").innerHTML = `
-      <div class="evo-title">✨ 진화 성공! ✨</div>
+      <div class="evo-title">${isRandom ? "🎲 랜덤 진화 대성공! 🎲" : "✨ 진화 성공! ✨"}</div>
       <div class="evo-sprites">
         <img class="evo-old" src="${fromCard.img}" alt="${fromCard.name}">
         <div class="evo-arrow">→</div>
         <img class="evo-new" src="${toCard.img}" alt="${toCard.name}">
       </div>
       <div class="evo-name">${toCard.name} 획득!</div>
-      <div class="evo-sub">${fromCard.name} 3장이 ${toCard.name} 1장이 되었어요!</div>
+      <div class="evo-sub">${isRandom ? `${fromCard.name} 3장이 ${poolSize}종 중에서 🎲 ${toCard.name} 1장으로!` : `${fromCard.name} 3장이 ${toCard.name} 1장이 되었어요!`}</div>
+      ${isRandom ? `<div class="evo-dice">🎲 ${fromCard.name} → ${toCard.name}</div>` : ""}
     `;
     ov.classList.add("open");
     launchConfetti();
+    if (isRandom) setTimeout(launchConfetti, 450);
     if (evoOverlayTimer) clearTimeout(evoOverlayTimer);
-    evoOverlayTimer = setTimeout(() => ov.classList.remove("open"), 2800);
+    evoOverlayTimer = setTimeout(() => ov.classList.remove("open"), isRandom ? 3400 : 2800);
   }
 
-  function evolveCard(fromId, btnEl) {
-    const toId = EVOLUTION[fromId];
-    if (!toId) return;
+  function evolveCard(fromId) {
+    const evoIds = evoOptions(fromId);
+    if (!evoIds.length) return;
     const owned = getCards(activeKid);
     const cnt = owned[fromId] || 0;
     if (cnt < EVOLVE_COST) return;
+    const isBranch = evoIds.length > 1;
+    const toId = isBranch ? evoIds[Math.floor(Math.random() * evoIds.length)] : evoIds[0];
     const fromCard = cardById(fromId);
     const toCard = cardById(toId);
     owned[fromId] = cnt - EVOLVE_COST;
     if (owned[fromId] <= 0) delete owned[fromId];
     owned[toId] = (owned[toId] || 0) + 1;
     setCards(activeKid, owned);
-    showEvoReveal(fromCard, toCard);
+    showEvoReveal(fromCard, toCard, { random: isBranch, poolSize: evoIds.length });
     renderTopbarNames();
     renderGacha();
   }
@@ -1271,21 +1605,25 @@
     if (!btn) return;
     e.preventDefault();
     e.stopPropagation();
-    evolveCard(btn.dataset.evolve, btn);
+    evolveCard(btn.dataset.evolve);
   });
 
   function pickRandomCard() {
     const r = Math.random();
-    // 아르세우스는 아주 낮은 확률(1.5%)로만 등장하는 전설 카드
-    if (r < 0.015) return cardById("arceus");
-    // 블랙 리자몽(메가리자몽X)도 1% 확률로만 나오는 특별 카드 (아니면 리자몽 3장 진화로 획득)
-    if (r < 0.025) return cardById("megacharizardx");
+    // 아르세우스: 1% — 가챠에서 보기 힘든 최종 전설
+    if (r < 0.01) return cardById("arceus");
+    // 메가진화 7종: 합 2.8% — 사실상 진화 전용에 가까운 극희귀
+    if (r < 0.038) {
+      const mega = MEGA_IDS[Math.floor(Math.random() * MEGA_IDS.length)];
+      return cardById(mega);
+    }
+    const isMega = (c) => MEGA_IDS.includes(c.id);
     let pool;
-    if (r < 0.165) pool = CARDS.filter((c) => c.rarity === "SSR" && c.id !== "arceus" && c.id !== "megacharizardx");
-    else if (r < 0.42) pool = CARDS.filter((c) => c.rarity === "SR");
-    else if (r < 0.70) pool = CARDS.filter((c) => c.rarity === "R");
+    if (r < 0.148) pool = CARDS.filter((c) => c.rarity === "SSR" && !isMega(c) && c.id !== "arceus");
+    else if (r < 0.398) pool = CARDS.filter((c) => c.rarity === "SR");
+    else if (r < 0.708) pool = CARDS.filter((c) => c.rarity === "R");
     else pool = CARDS.filter((c) => c.rarity === "N");
-    return pool[Math.floor(Math.random() * pool.length)];
+    return pool[Math.floor(Math.random() * pool.length)] || cardById("pika");
   }
 
   let gachaBusy = false;
@@ -1318,10 +1656,19 @@
 
     box.style.display = "block";
     const isArceus = card.id === "arceus";
-    const isMega = card.id === "megacharizardx";
+    const isMega = MEGA_IDS.includes(card.id);
+    const isLegend = LEGEND_IDS.includes(card.id) && card.id !== "arceus";
+    const headline = isArceus
+      ? "🌈 전설의 포켓몬, 아르세우스가 강림했어요!!"
+      : isMega
+        ? `🔥 메가진화! ${card.name}(이)가 강림했어요!!`
+        : isLegend
+          ? `🌌 전설의 포켓몬, ${card.name}(이)가 강림했어요!!`
+          : `✨ 짜잔! 몬스터볼에서 ${card.name}(이)가 태어났어요!`;
+    const headlineColor = isArceus ? "#7C3AED" : isMega ? "#111827" : isLegend ? "#1D4ED8" : "#D9381E";
     box.innerHTML = `
       <div class="born-pop">
-        <div style="font-family:'Jua',sans-serif;font-size:17px;color:${isArceus ? '#7C3AED' : isMega ? '#111827' : '#D9381E'};margin-bottom:8px">${isArceus ? "🌈 전설의 포켓몬, 아르세우스가 강림했어요!!" : isMega ? "🔥 메가진화! 블랙 리자몽이 강림했어요!!" : `✨ 짜잔! 몬스터볼에서 ${card.name}(이)가 태어났어요!`}</div>
+        <div style="font-family:'Jua',sans-serif;font-size:17px;color:${headlineColor};margin-bottom:8px">${headline}</div>
         <div class="poke-card r-${card.rarity}" style="max-width:220px;margin:0 auto;box-shadow:0 10px 26px rgba(0,0,0,0.14)">
           <span class="rarity-tag">${card.rarity} NEW!</span>
           <img class="poke-img" src="${card.img}" alt="${card.name}" style="width:110px;height:110px">
@@ -1332,7 +1679,7 @@
       </div>
     `;
     launchConfetti();
-    if (isArceus || isMega) setTimeout(launchConfetti, 500);
+    if (isArceus || isMega || isLegend) setTimeout(launchConfetti, 500);
     gachaBusy = false;
     renderTopbarNames();
     renderGacha();
@@ -1512,22 +1859,25 @@
   let battleBusy = false;
 
   function typeFxEmoji(type) {
-    if (type === "불꽃") return "🔥";
-    if (type === "고스트") return "👻";
-    if (type === "드래곤") return "🐉";
-    if (type === "땅") return "🌍";
-    if (type === "비행") return "🕊️";
-    if (type === "강철") return "⚙️";
-    if (type === "얼음") return "❄️";
-    if (type === "독") return "☠️";
-    if (type === "벌레") return "🐛";
-    if (type === "바위") return "🪨";
-    if (type === "물") return "💧";
-    if (type === "풀") return "🍃";
-    if (type === "격투") return "💥";
-    if (type === "에스퍼") return "🔮";
-    if (type === "페어리") return "💖";
-    if (type === "신성") return "✨";
+    const t = String(type || "").split("/")[0];
+    if (t === "불꽃") return "🔥";
+    if (t === "고스트") return "👻";
+    if (t === "드래곤") return "🐉";
+    if (t === "땅") return "🌍";
+    if (t === "비행") return "🕊️";
+    if (t === "강철") return "⚙️";
+    if (t === "얼음") return "❄️";
+    if (t === "독") return "☠️";
+    if (t === "벌레") return "🐛";
+    if (t === "바위") return "🪨";
+    if (t === "물") return "💧";
+    if (t === "풀") return "🍃";
+    if (t === "격투") return "💥";
+    if (t === "에스퍼") return "🔮";
+    if (t === "페어리") return "💖";
+    if (t === "신성") return "✨";
+    if (t === "악") return "🌙";
+    if (t === "노말") return "⭐";
     return "⚡";
   }
 
@@ -1775,6 +2125,14 @@
   });
   document.getElementById("bModePvp").addEventListener("click", () => {
     if (kidCount < 2) return;
+    if (PAD_LOCKED && !pvpUnlocked) {
+      requestPin(
+        "🔒 형제 대결 잠금",
+        "형·동생이 같이 있을 때만 대결할 수 있어요! 부모님 비밀번호를 입력해 주세요.",
+        () => { pvpUnlocked = true; battleMode = "pvp"; initBattle(); }
+      );
+      return;
+    }
     battleMode = "pvp";
     initBattle();
   });
@@ -1784,11 +2142,7 @@
   });
 
   // Tab & Kid switching
-  document.getElementById("kidSwitch").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-kid]");
-    if (!t) return;
-    const k = parseInt(t.dataset.kid, 10) || 0;
-    if (k === activeKid) return;
+  function switchKid(k) {
     activeKid = k;
     lsSet("share_pika_active_kid", String(activeKid));
     document.getElementById("drawResultBox").style.display = "none";
@@ -1797,6 +2151,17 @@
     renderMissionsAndTrack();
     renderGacha();
     if (activeMode === "battle") renderBattle();
+  }
+  document.getElementById("kidSwitch").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-kid]");
+    if (!t) return;
+    const k = parseInt(t.dataset.kid, 10) || 0;
+    if (k === activeKid) return;
+    if (PAD_LOCKED) {
+      requestPin("🔒 다른 아이 화면 잠금", "형·동생 화면으로 바꾸려면 부모님 비밀번호가 필요해요.", () => switchKid(k));
+      return;
+    }
+    switchKid(k);
   });
 
   function switchMode(mode) {
@@ -1805,7 +2170,11 @@
     document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
     document.getElementById("panel-" + mode).classList.add("active");
     if (mode === "gacha") renderGacha();
-    if (mode === "battle") renderBattle();
+    if (mode === "battle") {
+      // 패드 잠금 모드에서는 기본이 "혼자 배틀"이고, 형제 대결은 부모님 확인을 받아야 열립니다.
+      if (PAD_LOCKED && !pvpUnlocked) battleMode = "ai";
+      renderBattle();
+    }
     syncBgm(mode);
   }
   document.querySelectorAll(".mode-tab").forEach((t) => t.addEventListener("click", () => switchMode(t.dataset.mode)));
@@ -2072,15 +2441,23 @@
       row.innerHTML = `<input type="text" id="mIcon${i}" value="${escapeHtml(m.icon)}" maxlength="4"><input type="text" id="mName${i}" value="${escapeHtml(m.name)}" maxlength="16">`;
       c.appendChild(row);
     });
+    const hasQuiz = s.missions.some((m) => isQuizMissionName(m.name));
+    const quizBox = document.getElementById("setQuizOn");
+    if (quizBox) quizBox.checked = hasQuiz;
+    const pinField = document.getElementById("setPin");
+    if (pinField) pinField.value = getParentPin();
     renderKidCountButtons();
     renderWhichKidRow();
     renderRegionSelect();
   }
 
-  document.getElementById("openSettings").addEventListener("click", () => {
-    fillSettingsForm(activeKid < kidCount ? activeKid : 0);
-    modal.classList.add("open");
-  });
+  function openSettingsWithPin() {
+    requestPin("🔒 부모님 확인", "부모님 비밀번호 4자리를 입력해 주세요.", () => {
+      fillSettingsForm(activeKid < kidCount ? activeKid : 0);
+      modal.classList.add("open");
+    });
+  }
+  document.getElementById("openSettings").addEventListener("click", openSettingsWithPin);
   document.getElementById("closeSettings").addEventListener("click", () => modal.classList.remove("open"));
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
@@ -2140,23 +2517,38 @@
 
   document.getElementById("saveSettingsBtn").addEventListener("click", () => {
     const prev = loadKidSettings(settingsKid);
+    let missions = [];
+    for (let i = 0; i < 8; i++) {
+      const iconEl = document.getElementById("mIcon" + i);
+      const nameEl = document.getElementById("mName" + i);
+      if (!iconEl || !nameEl) continue;
+      missions.push({
+        icon: iconEl.value.trim() || (prev.missions[i] ? prev.missions[i].icon : "⭐"),
+        name: nameEl.value.trim() || (prev.missions[i] ? prev.missions[i].name : "미션")
+      });
+    }
+    // 🏛️ 한국사 퀴즈 미션 켜기/끄기
+    const quizOn = document.getElementById("setQuizOn").checked;
+    const hasQuiz = missions.some((m) => isQuizMissionName(m.name));
+    if (quizOn && !hasQuiz && missions.length < 8) missions.push({ ...QUIZ_MISSION });
+    if (!quizOn && hasQuiz) missions = missions.filter((m) => !isQuizMissionName(m.name));
+
     const next = {
       name: document.getElementById("setChildName").value.trim() || prev.name,
       destName: document.getElementById("setDest").value.trim() || prev.destName,
       departTime: document.getElementById("setDepart").value || prev.departTime,
-      missions: [0, 1, 2, 3, 4, 5, 6].map((i) => ({
-        icon: document.getElementById("mIcon" + i).value.trim() || prev.missions[i].icon,
-        name: document.getElementById("mName" + i).value.trim() || prev.missions[i].name
-      }))
+      missions
     };
     lsSet(`share_pika_k${settingsKid}_settings`, JSON.stringify(next));
+    const pinVal = (document.getElementById("setPin").value || "").trim();
+    if (/^[0-9]{4}$/.test(pinVal)) lsSet("share_pika_parent_pin", pinVal);
     modal.classList.remove("open");
     renderAll();
     if (activeMode === "battle") renderBattle();
   });
 
   document.getElementById("resetTodayBtn").addEventListener("click", () => {
-    for (let i = 0; i < 7; i++) localStorage.removeItem(`share_pika_k${settingsKid}_m${i}`);
+    for (let i = 0; i < 8; i++) localStorage.removeItem(`share_pika_k${settingsKid}_m${i}`);
     localStorage.removeItem(`share_pika_k${settingsKid}_awarded`);
     localStorage.removeItem(`share_pika_k${settingsKid}_awarded_bonus`);
     modal.classList.remove("open");
@@ -2213,6 +2605,250 @@
   document.addEventListener("pointerdown", function resumeBgmOnce() {
     if (bgmOn && bgmAudio.paused) syncBgm();
   }, { once: true });
+
+
+  // ── 부모 비밀번호(PIN): 아이별 패드 잠금·화면 전환·형제 대결·설정에 쓰입니다 ──
+  const DEFAULT_PARENT_PIN = "9999";
+  function getParentPin() {
+    const v = String(lsGet("share_pika_parent_pin") || "").trim();
+    return /^[0-9]{4}$/.test(v) ? v : DEFAULT_PARENT_PIN;
+  }
+  const pinModal = document.getElementById("pinModal");
+  const pinInput = document.getElementById("pinInput");
+  const pinError = document.getElementById("pinError");
+  let pinOnSuccess = null;
+
+  function requestPin(title, hint, onSuccess) {
+    pinOnSuccess = onSuccess || null;
+    const titleEl = document.getElementById("pinTitle");
+    const hintEl = document.getElementById("pinHint");
+    if (titleEl) titleEl.textContent = title || "🔒 부모님 확인";
+    if (hintEl) hintEl.textContent = hint || "부모님 비밀번호 4자리를 입력해 주세요.";
+    pinInput.value = "";
+    pinError.textContent = "";
+    pinModal.classList.add("open");
+    setTimeout(() => pinInput.focus(), 50);
+  }
+
+  function submitPin() {
+    if (pinInput.value.trim() === getParentPin()) {
+      pinModal.classList.remove("open");
+      pinError.textContent = "";
+      const cb = pinOnSuccess;
+      pinOnSuccess = null;
+      if (cb) cb();
+    } else {
+      pinError.textContent = "비밀번호가 맞지 않아요!";
+      pinInput.value = "";
+      pinInput.focus();
+    }
+  }
+  document.getElementById("pinConfirmBtn").addEventListener("click", submitPin);
+  pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") submitPin(); });
+  document.getElementById("closePin").addEventListener("click", () => { pinOnSuccess = null; pinModal.classList.remove("open"); });
+  pinModal.addEventListener("click", (e) => { if (e.target === pinModal) { pinOnSuccess = null; pinModal.classList.remove("open"); } });
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("pikaToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function isNewsHeardToday() {
+    return lsGet("share_pika_news_heard_date") === getTodayKey();
+  }
+  function isQuizPassedToday(kid) {
+    return lsGet(`share_pika_k${kid}_quiz_passed_date`) === getTodayKey();
+  }
+
+  // ── 오늘 뉴스 듣기 (끝까지 들어야 미션 체크) ──
+  const newsAudio = document.getElementById("newsAudio");
+  const NEWS_LABEL = "오늘 뉴스";
+  let newsPlaying = false;
+  let newsResumeBgm = false;
+
+  function updateNewsProgress() {
+    const pct = newsAudio.duration ? Math.min(100, Math.round((newsAudio.currentTime / newsAudio.duration) * 100)) : (isNewsHeardToday() ? 100 : 0);
+    document.querySelectorAll("[data-news-progress]").forEach((bar) => { bar.style.width = `${pct}%`; });
+  }
+  function updateNewsButtons() {
+    const heard = isNewsHeardToday();
+    document.querySelectorAll("[data-news-toggle]").forEach((b) => {
+      b.textContent = newsPlaying ? "⏸ 정지" : (heard ? "🔁 다시 듣기" : "▶ 듣기");
+      b.classList.toggle("playing", newsPlaying);
+      b.setAttribute("aria-pressed", newsPlaying ? "true" : "false");
+    });
+    updateNewsProgress();
+    const pill = document.getElementById("newsDatePill");
+    if (pill) pill.textContent = `🎧 ${NEWS_LABEL}${newsPlaying ? " · 재생 중" : ""}`;
+  }
+  function resumeBgmAfterNews() {
+    newsResumeBgm = false;
+    if (bgmOn) syncBgm();
+  }
+  function startNewsPlayback() {
+    newsAudio.volume = 1;
+    const pr = newsAudio.play();
+    if (pr && pr.catch) pr.catch(() => { newsPlaying = false; updateNewsButtons(); resumeBgmAfterNews(); });
+  }
+  function toggleNews() {
+    if (newsPlaying) { newsAudio.pause(); return; }
+    newsResumeBgm = bgmOn && !bgmAudio.paused;
+    if (newsResumeBgm) bgmAudio.pause();
+    startNewsPlayback();
+  }
+  newsAudio.addEventListener("play", () => { newsPlaying = true; updateNewsButtons(); });
+  newsAudio.addEventListener("timeupdate", updateNewsProgress);
+  newsAudio.addEventListener("pause", () => { newsPlaying = false; updateNewsButtons(); resumeBgmAfterNews(); });
+  newsAudio.addEventListener("error", () => {
+    newsPlaying = false;
+    updateNewsButtons();
+    showToast("뉴스 음원을 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
+  });
+  newsAudio.addEventListener("ended", () => {
+    newsPlaying = false;
+    try { newsAudio.currentTime = 0; } catch (e) {}
+    lsSet("share_pika_news_heard_date", getTodayKey());
+    for (let k = 0; k < kidCount; k++) {
+      const st = loadKidSettings(k);
+      st.missions.forEach((m, i) => {
+        if (isNewsMissionName(m.name) && !isDone(k, i)) toggleMissionDone(k, i, true);
+      });
+    }
+    updateNewsButtons();
+    resumeBgmAfterNews();
+    showToast("🎧 오늘 뉴스 완청! 미션이 체크되었어요!");
+  });
+
+  const HISTORY_QUIZ = [
+    { q: "1392년 위화도 회군 이후 조선을 세운 인물과, 한양 천도·국가 기틀을 설계한 신하는 누구일까요?", opts: ["이성계 - 정도전", "이성계 - 정몽주", "왕건 - 최승로", "공민왕 - 신돈"], ans: 0, exp: "태조 이성계가 조선을 건국하고, 정도전이 한양(서울) 도읍 설계와 경복궁·육조 거리 등 나라의 기틀을 세웠어요." },
+    { q: "조선이 한양으로 도읍을 옮긴 까닭으로 가장 알맞은 것은 무엇인가요?", opts: ["바다와 멀어 무역이 안 되기 때문", "한반도의 가운데에 있고 한강과 산이 있어 교통·방어에 유리해서", "고구려의 옛 수도였기 때문", "외국 사신이 가장 적게 오는 곳이어서"], ans: 1, exp: "한양은 한반도 중심에 위치해 한강 수운으로 물자 이동이 편리하고, 북한산·남산 등 산으로 둘러싸여 방어에도 유리했어요." },
+    { q: "태종 때 백성들이 억울한 일을 당했을 때 직접 북을 쳐 알릴 수 있도록 설치한 제도는?", opts: ["호패법", "신문고", "의금부", "사헌부"], ans: 1, exp: "태종은 백성의 억울함을 직접 듣기 위해 궁궐 밖에 신문고를 설치했고, 신분증인 호패법도 실시했어요." },
+    { q: "세종대왕이 학자들을 모아 학문과 정책을 연구하게 한 기관의 이름은 무엇인가요?", opts: ["성균관", "규장각", "집현전", "춘추관"], ans: 2, exp: "세종은 집현전을 두고 성삼문·정인지 등 젊은 학자들과 함께 훈민정음 창제와 여러 서적 편찬을 이끌었어요." },
+    { q: "세종 때 여진족을 몰아내고 압록강·두만강 유역의 국경을 확정한 지역을 무엇이라 부르나요?", opts: ["강동 6주", "천리장성", "4군 6진", "동북 9성"], ans: 2, exp: "최윤덕 장군이 4군을, 김종서 장군이 6진을 개척해 오늘날 우리 국경선(압록강·두만강)의 기틀을 마련했어요." },
+    { q: "세종 때 한양을 기준으로 천체 움직임을 계산해 만든 우리 실정에 맞는 달력은?", opts: ["동의보감", "농사직설", "칠정산", "삼강행실도"], ans: 2, exp: "칠정산은 한양의 위도와 경도를 기준으로 만든 조선 최초의 독자적 역법(달력)이에요." },
+    { q: "조선 시대 우리 풍토에 맞는 농사법을 정리해 세종 때 펴낸 책은 무엇인가요?", opts: ["농사직설", "경국대전", "목민심서", "산림경제"], ans: 0, exp: "정초 등이 농민들의 실제 경험을 모아 펴낸 농사직설 덕분에 우리 땅에 맞는 농사 기술이 널리 퍼졌어요." },
+    { q: "세조 때 편찬을 시작해 성종 때 완성된 조선의 최고 법전은 무엇인가요?", opts: ["대전회통", "경국대전", "속대전", "삼국사기"], ans: 1, exp: "경국대전은 조선의 정치·경제·사회·군사 제도를 정리한 기본 법전으로, 성종 때 반포되었어요." },
+    { q: "조선 전기 훈구 세력에 맞서 지방에서 성장한 학자 세력으로, 서원과 향약을 통해 세력을 넓힌 이들은?", opts: ["사림", "권문세족", "신진사대부", "무신"], ans: 0, exp: "사림은 성종 때부터 중앙 정치에 진출해 훈구 세력을 비판하며 도덕과 의리를 중시했어요." },
+    { q: "중종 때 사림 세력을 대표해 현량과 실시·소격서 폐지 등 개혁을 추진한 인물은?", opts: ["이황", "조광조", "이이", "황희"], ans: 1, exp: "조광조는 도덕 정치를 내세워 급진적 개혁을 펼쳤으나 훈구 세력의 반발(기묘사화)로 물러났어요." },
+    { q: "선조 때 정치적 의견 차이로 동인과 서인이 나뉘며 시작된 정치 형태를 무엇이라 하나요?", opts: ["세도 정치", "붕당 정치", "무신 정권", "외척 정치"], ans: 1, exp: "이조전랑 임명 문제를 계기로 사림이 동인과 서인으로 나뉘면서 학문과 정치를 함께 논의하는 붕당 정치가 시작되었어요." },
+    { q: "조선 시대 지방의 양반들이 모여 유학을 연구하고 선현에게 제사 지내던 사립 교육 기관은?", opts: ["성균관", "향교", "서원", "집현전"], ans: 2, exp: "최초의 서원인 백운동서원(소수서원)을 비롯해 사림은 서원에서 제자를 기르며 세력을 키웠어요." },
+    { q: "1592년 일본이 조선을 침략하며 시작된 전쟁은 무엇인가요?", opts: ["병자호란", "정묘호란", "임진왜란", "병인양요"], ans: 2, exp: "도요토미 히데요시가 명나라로 가는 길을 빌려 달라며 1592년 조선을 침략해 임진왜란이 일어났어요." },
+    { q: "임진왜란 때 이순신 장군이 학익진 전술을 펼쳐 일본 수군을 크게 무찌른 전투는?", opts: ["살수대첩", "귀주대첩", "한산도 대첩", "행주대첩"], ans: 2, exp: "한산도 대첩은 진주대첩·행주대첩과 함께 임진왜란 3대 대첩으로 꼽히는 해전 승리에요." },
+    { q: "임진왜란 때 권율 장군이 백성·승병들과 함께 한강 변의 산성에서 일본군을 막아낸 전투는?", opts: ["행주대첩", "진주대첩", "명량해전", "노량해전"], ans: 0, exp: "권율 장군이 이끈 행주대첩에서는 부녀자들까지 치마에 돌을 날라 싸우며 큰 승리를 거두었어요." },
+    { q: "임진왜란 당시 나라를 지키기 위해 스스로 군대를 일으킨 백성들을 무엇이라 부르나요?", opts: ["별무반", "삼별초", "의병", "훈련도감"], ans: 2, exp: "곽재우(홍의장군), 고경명, 사명대사(유정) 같은 의병과 승병들이 각지에서 게릴라전으로 활약했어요." },
+    { q: "임진왜란 이후 왕이 된 광해군이 명나라와 후금(청) 사이에서 취한 실리적 외교 정책은?", opts: ["친명배금 정책", "중립 외교", "척화주전론", "쇄국 정책"], ans: 1, exp: "광해군은 강홍립에게 상황에 맞게 대처하라고 지시해 명과 후금 사이에서 전쟁 피해를 줄이는 중립 외교를 펼쳤어요." },
+    { q: "광해군 때 백성들이 집집마다 내던 특산물(공납)을 땅 넓이에 따라 쌀·베·동전으로 내게 바꾼 제도는?", opts: ["균역법", "대동법", "영정법", "전시과"], ans: 1, exp: "경기도에서 처음 시행된 대동법은 가난한 백성의 세금 부담을 줄이고 상업과 상품 화폐 경제 발달을 이끌었어요." },
+    { q: "광해군 때 허준이 우리 실정에 맞는 한의학 지식을 집대성해 완성한 의학 서적은?", opts: ["향약집성방", "동의보감", "자산어보", "의방유취"], ans: 1, exp: "허준의 동의보감은 동아시아 의학 발전에 큰 영향을 주었고 유네스코 세계기록유산으로도 등재되었어요." },
+    { q: "인조 때 청나라가 형제 관계를 넘어 군신 관계를 요구하며 쳐들어온 전쟁(1636년)은?", opts: ["정묘호란", "병자호란", "임진왜란", "정유재란"], ans: 1, exp: "1636년 청 태종이 직접 군대를 이끌고 쳐들어오자 인조는 남한산성으로 피란해 47일간 항전했어요." },
+    { q: "병자호란 당시 남한산성에서 맞선 두 주장 중, '청과 화친해 나라를 보전하자'고 주장한 쪽과 인물은?", opts: ["척화파 - 김상헌", "주화파 - 최명길", "척화파 - 윤집", "북벌론 - 송시열"], ans: 1, exp: "최명길 등 주화파는 현실적 힘을 고려해 화친을 주장했고, 김상헌 등 척화파는 끝까지 싸울 것을 주장했어요. 결국 인조는 삼전도에서 항복했어요." }
+  ];
+
+  const quizModal = document.getElementById("quizModal");
+  const QUIZ_COUNT = 3;
+  let activeQuizKid = 0;
+  let activeQuizMissionIdx = 5;
+  let quizSet = [];
+  let quizStep = 0;
+  let quizWrong = [];
+  let quizRetrying = false;
+
+  function buildTodayQuizSet() {
+    const d = new Date();
+    const start = (d.getFullYear() * 366 + (d.getMonth() + 1) * 31 + d.getDate()) % HISTORY_QUIZ.length;
+    const set = [];
+    for (let i = 0; i < QUIZ_COUNT; i++) {
+      set.push(HISTORY_QUIZ[(start + i * 2) % HISTORY_QUIZ.length]);
+    }
+    return set;
+  }
+
+  function quizMetaText() {
+    const head = quizRetrying ? "🔄 틀린 문제만 다시 풀기" : "조선 건국~병자호란";
+    return `${head} · 문제 ${quizStep + 1} / ${quizSet.length}`;
+  }
+
+  function renderQuizStep() {
+    const item = quizSet[quizStep];
+    document.getElementById("quizMeta").textContent = quizMetaText();
+    document.getElementById("quizQuestion").textContent = `Q${quizStep + 1}. ${item.q}`;
+    const optsEl = document.getElementById("quizOptions");
+    const fbEl = document.getElementById("quizFeedback");
+    const actionsEl = document.getElementById("quizActions");
+    const nextBtn = document.getElementById("quizNextBtn");
+    fbEl.className = "quiz-feedback";
+    fbEl.textContent = "";
+    actionsEl.style.display = "none";
+    optsEl.innerHTML = "";
+    item.opts.forEach((opt, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "quiz-opt";
+      b.textContent = `${i + 1}. ${opt}`;
+      b.addEventListener("click", () => {
+        optsEl.querySelectorAll(".quiz-opt").forEach((btn, j) => {
+          btn.disabled = true;
+          if (j === item.ans) btn.classList.add("correct");
+          else if (j === i && i !== item.ans) btn.classList.add("wrong");
+        });
+        if (i === item.ans) {
+          fbEl.className = "quiz-feedback show ok";
+          fbEl.textContent = `⭕ 정답! ${item.exp}`;
+        } else {
+          quizWrong.push(item);
+          fbEl.className = "quiz-feedback show no";
+          fbEl.textContent = `❌ 정답은 ${item.ans + 1}번이에요. ${item.exp}`;
+        }
+        document.getElementById("quizMeta").textContent = quizMetaText();
+        actionsEl.style.display = "flex";
+        if (quizStep < quizSet.length - 1) {
+          nextBtn.textContent = "다음 문제 →";
+        } else if (quizWrong.length === 0) {
+          nextBtn.textContent = "⭐ 다 맞혔어요! 완료";
+          lsSet(`share_pika_k${activeQuizKid}_quiz_passed_date`, getTodayKey());
+          if (!isDone(activeQuizKid, activeQuizMissionIdx)) {
+            toggleMissionDone(activeQuizKid, activeQuizMissionIdx, true);
+          }
+          showToast(quizRetrying ? "🏛️ 틀린 문제까지 다 맞혔어요! 미션 완료!" : "🏛️ 한국사 3문제 올클리어! 미션 완료!");
+        } else {
+          nextBtn.textContent = `🔄 틀린 ${quizWrong.length}문제만 다시 풀기`;
+        }
+      });
+      optsEl.appendChild(b);
+    });
+  }
+
+  function openHistoryQuiz(missionIdx, kid) {
+    activeQuizKid = typeof kid === "number" ? kid : activeKid;
+    activeQuizMissionIdx = missionIdx;
+    quizSet = buildTodayQuizSet();
+    quizWrong = [];
+    quizRetrying = false;
+    quizStep = 0;
+    renderQuizStep();
+    quizModal.classList.add("open");
+  }
+
+  document.getElementById("quizNextBtn").addEventListener("click", () => {
+    if (quizStep < quizSet.length - 1) {
+      quizStep++;
+      renderQuizStep();
+    } else if (quizWrong.length === 0) {
+      quizModal.classList.remove("open");
+    } else {
+      quizSet = quizWrong.slice();
+      quizWrong = [];
+      quizRetrying = true;
+      quizStep = 0;
+      renderQuizStep();
+    }
+  });
+  document.getElementById("closeQuiz").addEventListener("click", () => quizModal.classList.remove("open"));
+  quizModal.addEventListener("click", (e) => { if (e.target === quizModal) quizModal.classList.remove("open"); });
 
   applyKidBrand();
   renderTopbarNames();
