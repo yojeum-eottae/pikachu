@@ -2671,6 +2671,7 @@
 
   // ── 오늘 뉴스 듣기 (끝까지 들어야 미션 체크) ──
   const newsAudio = document.getElementById("newsAudio");
+  const NEWS_DATE = "2026-12-10";
   const NEWS_LABEL = "오늘 뉴스";
   let newsPlaying = false;
   let newsResumeBgm = false;
@@ -2694,6 +2695,13 @@
     newsResumeBgm = false;
     if (bgmOn) syncBgm();
   }
+  // 캐시 방지: 재생할 때마다 날짜 쿼리를 붙여, 예전 날짜 음성이 브라우저 캐시에서 재생되지 않게 합니다
+  function ensureNewsSrc() {
+    if (!newsAudio.src || newsAudio.src.indexOf(`d=${NEWS_DATE}`) === -1) {
+      newsAudio.src = `news.mp3?d=${NEWS_DATE}`;
+      newsAudio.load();
+    }
+  }
   function startNewsPlayback() {
     newsAudio.volume = 1;
     const pr = newsAudio.play();
@@ -2701,6 +2709,7 @@
   }
   function toggleNews() {
     if (newsPlaying) { newsAudio.pause(); return; }
+    ensureNewsSrc();
     newsResumeBgm = bgmOn && !bgmAudio.paused;
     if (newsResumeBgm) bgmAudio.pause();
     startNewsPlayback();
@@ -2708,7 +2717,16 @@
   newsAudio.addEventListener("play", () => { newsPlaying = true; updateNewsButtons(); });
   newsAudio.addEventListener("timeupdate", updateNewsProgress);
   newsAudio.addEventListener("pause", () => { newsPlaying = false; updateNewsButtons(); resumeBgmAfterNews(); });
+  // 혹시 ?쿼리를 읽지 못하는 환경이면, 쿼리 없이 한 번만 다시 시도합니다
+  let newsRetriedPlain = false;
   newsAudio.addEventListener("error", () => {
+    if (!newsRetriedPlain && newsAudio.src.indexOf("?") !== -1) {
+      newsRetriedPlain = true;
+      newsAudio.src = "news.mp3";
+      newsAudio.load();
+      startNewsPlayback();
+      return;
+    }
     newsPlaying = false;
     updateNewsButtons();
     showToast("뉴스 음원을 불러오지 못했어요. 잠시 후 다시 열어 주세요.");
