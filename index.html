@@ -2672,7 +2672,8 @@
 
   // ── 오늘 뉴스 듣기 (끝까지 들어야 미션 체크) ──
   const newsAudio = document.getElementById("newsAudio");
-  const NEWS_DATE = "2026-12-16";
+  const NEWS_DATE = "2026-12-17";
+  const NEWS_FALLBACK_SEC = 47.59;
   const NEWS_LABEL = "오늘 뉴스";
   let newsPlaying = false;
   let newsResumeBgm = false;
@@ -2681,20 +2682,31 @@
   // 아이패드 사파리·인앱 브라우저에서는 audio의 ended 이벤트가 오지 않거나
   // 재생 위치가 끝에서 되감기는 일이 있어, "끝까지 들었는지"를 여러 지점에서 같은 기준으로 봅니다.
   let newsMaxTime = 0;      // 이 화면에서 가장 멀리까지 들은 지점
-  let newsWatch = null;     // 재생 중 1초마다 확인하는 안전장치
+  let newsElapsedSec = 0;   // currentTime을 못 읽는 태블릿/웹뷰용 경과 시간 보조
+  let newsLastTick = 0;
+  let newsWatch = null;     // 재생 중 0.5초마다 확인하는 안전장치
   function newsDuration() {
     const d = newsAudio.duration;
-    return isFinite(d) && d > 0 ? d : 0;
+    if (isFinite(d) && d > 0) return d;
+    try {
+      if (newsAudio.seekable && newsAudio.seekable.length > 0) {
+        const end = newsAudio.seekable.end(newsAudio.seekable.length - 1);
+        if (isFinite(end) && end > 0) return end;
+      }
+    } catch (e) {}
+    return NEWS_FALLBACK_SEC;
   }
   function newsReachedEnd() {
+    if (newsAudio.ended) return true;
     const d = newsDuration();
     if (!d) return false;
-    const t = Math.max(newsAudio.currentTime || 0, newsMaxTime, newsAudio.ended ? d : 0);
+    const t = Math.max(newsAudio.currentTime || 0, newsMaxTime, newsElapsedSec);
     return t >= d - 1.5 || t >= d * 0.95;
   }
   function updateNewsProgress() {
     const d = newsDuration();
-    const t = Math.max(newsAudio.currentTime || 0, newsMaxTime, newsAudio.ended ? d : 0);
+    const cur = Math.max(newsAudio.currentTime || 0, newsElapsedSec);
+    const t = Math.max(cur, newsMaxTime, newsAudio.ended ? d : 0);
     const pct = isNewsHeardToday() ? 100 : (d ? Math.min(100, Math.round((t / d) * 100)) : 0);
     document.querySelectorAll("[data-news-progress]").forEach((bar) => { bar.style.width = `${pct}%`; });
   }
@@ -2723,13 +2735,19 @@
   function startNewsPlayback() {
     newsAudio.volume = 1;
     const pr = newsAudio.play();
-    if (pr && pr.catch) pr.catch(() => { newsPlaying = false; updateNewsButtons(); resumeBgmAfterNews(); });
+    newsPlaying = true;
+    newsLastTick = Date.now();
+    updateNewsButtons();
+    newsWatchStart();
+    if (pr && pr.catch) pr.catch(() => { newsPlaying = false; newsLastTick = 0; newsWatchStop(); updateNewsButtons(); resumeBgmAfterNews(); });
   }
   // 완청 처리: 여러 번 불려도 안전하고, 이미 체크된 날에는 알림만 띄우지 않습니다
   function markNewsHeard() {
     newsWatchStop();
     const already = isNewsHeardToday();
     newsPlaying = false;
+    newsLastTick = 0;
+    newsElapsedSec = 0;
     lsSet("share_pika_news_heard_date", getTodayKey());
     newsMaxTime = 0;
     try { newsAudio.pause(); } catch (e) {}
@@ -2746,10 +2764,21 @@
   }
   function newsWatchStart() {
     if (newsWatch) return;
+    if (!newsLastTick) newsLastTick = Date.now();
     newsWatch = setInterval(() => {
+      const now = Date.now();
+      if (newsPlaying && !newsAudio.paused) {
+        if (newsLastTick) newsElapsedSec += (now - newsLastTick) / 1000;
+        newsLastTick = now;
+      } else {
+        newsLastTick = 0;
+      }
+      const t = Math.max(newsAudio.currentTime || 0, newsElapsedSec);
+      if (!newsAudio.paused && t > newsMaxTime) newsMaxTime = t;
+      updateNewsProgress();
       if (isNewsHeardToday()) { newsWatchStop(); return; }
       if (newsReachedEnd()) markNewsHeard();
-    }, 1000);
+    }, 500);
   }
   function newsWatchStop() {
     if (newsWatch) { clearInterval(newsWatch); newsWatch = null; }
@@ -2765,14 +2794,15 @@
     if (newsAudio.ended || (newsDuration() && newsAudio.currentTime >= newsDuration() - 0.3)) {
       try { newsAudio.currentTime = 0; } catch (e) {}
       newsMaxTime = 0;
+      newsElapsedSec = 0;
     }
     newsResumeBgm = bgmOn && !bgmAudio.paused;
     if (newsResumeBgm) bgmAudio.pause();
     startNewsPlayback();
   }
-  newsAudio.addEventListener("play", () => { newsPlaying = true; updateNewsButtons(); newsWatchStart(); });
+  newsAudio.addEventListener("play", () => { newsPlaying = true; if (!newsLastTick) newsLastTick = Date.now(); updateNewsButtons(); newsWatchStart(); });
   newsAudio.addEventListener("timeupdate", () => {
-    const t = newsAudio.currentTime || 0;
+    const t = Math.max(newsAudio.currentTime || 0, newsElapsedSec);
     if (!newsAudio.paused && t > newsMaxTime) newsMaxTime = t;
     updateNewsProgress();
     if (!isNewsHeardToday() && newsReachedEnd()) markNewsHeard();
@@ -2783,6 +2813,7 @@
   });
   newsAudio.addEventListener("pause", () => {
     newsPlaying = false;
+    newsLastTick = 0;
     updateNewsButtons();
     // 끝부분에서 멈췄다면(아이패드에서 ended가 안 온 경우 포함) 완청으로 봅니다
     if (!isNewsHeardToday() && newsReachedEnd()) { markNewsHeard(); return; }
